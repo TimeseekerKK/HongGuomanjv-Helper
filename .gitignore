@@ -1,0 +1,14 @@
+# Build outputs
+/build/
+
+# Local signing keys and generated packages
+*.keystore
+*.jks
+*.apk
+*.apks
+*.idsig
+
+# Logs and editor files
+*.log
+.DS_Store
+.idea/
