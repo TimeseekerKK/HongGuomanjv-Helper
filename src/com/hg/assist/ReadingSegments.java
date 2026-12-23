@@ -221,7 +221,7 @@ final class ReadingSegments {
                 }
             }
             Log2.i("SEG claim ok key=" + info.key + " amount=" + amount
-                    + " data=" + shortText(result, 500));
+                    + (Config.bool("log_verbose", false) ? " data=" + shortText(result, 500) : ""));
             markClaimed(info);
             FAILS.remove(info.id);
             try {

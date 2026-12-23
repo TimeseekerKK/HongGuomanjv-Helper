@@ -1,6 +1,6 @@
 # 红果漫剧助手（LibXposed API 102）
 
-从零重写的新模块，包名 `com.hg.assist`，不依赖也不复用旧的红果模块。
+基于 LibXposed API 102 的红果免费漫剧辅助模块，包名 `com.hg.assist`。
 适配：红果免费漫剧 **7.2.1.33**（`com.kylin.read`，versionCode `72133`）。
 框架：LSPosed 2.2.x / libxposed API 102，作用域仅 `com.kylin.read` 主进程。
 
@@ -83,20 +83,28 @@
 
 ## 日志排查
 
-- **直接看公开目录**：`/sdcard/Download/DSH-Go/hgassist.log`
-  （手机文件管理里是 `下载/DSH-Go/hgassist.log`）。
-  优先直接写文件；没有存储权限时自动改用 MediaStore 写入同一个位置。
-- LSPosed 管理器 → 日志，筛选标签 `HgAssist`（同时通过 libxposed 的 `log()` 上报）。
-- 还写了一份应用外置目录：`/sdcard/Android/data/com.kylin.read/files/hgassist.log`。
-- Root 下也可看目标应用私有文件：`/data/data/com.kylin.read/files/hgassist.log`
+默认只写以下位置，不会往公共存储目录写日志：
+
+- LSPosed 管理器 → 日志，筛选标签 `HgAssist`（通过 libxposed 的 `log()` 上报）。
+- 应用外置目录：`/sdcard/Android/data/com.kylin.read/files/hgassist.log`。
+- Root 下可看目标应用私有文件：`/data/data/com.kylin.read/files/hgassist.log`
   （超过 512KB 自动轮转为 `.1`）。
+
+需要在手机文件管理里直接查看时，在配置里加 `log_public=1`，会额外写
+`/sdcard/Download/HgAssist/hgassist.log`（没有存储权限时改用 MediaStore）。
+该目录其他有存储权限的应用也能读取，排查完建议关掉并删除日志。
+
+默认日志不包含服务端原始响应和请求体。需要排查时加 `log_verbose=1`
+（强行停止红果后重新打开生效），会额外输出原始响应/请求体，并启用
+`RP tabs` / `RP task` / `RP secondfloor` / `RP notify` / `RP do_action`、
+`TASK data` 等诊断日志。这些内容可能含账号相关数据，分享日志前请先检查。
 
 关键日志：
 
 | 日志 | 含义 |
 |---|---|
 | `BOOT app=com.kylin.read` | 模块已注入主进程并拿到 Application |
-| `BOOT app=... log=/sdcard/Download/DSH-Go/hgassist.log` | 日志公开路径已确定 |
+| `BOOT app=... log=...` | 日志路径已确定（`private-only` 表示未开启公共日志） |
 | `SEG loop scheduled` | 听读分段领取循环已启动 |
 | `SEG task id=... safe=.. coin=.. completed=.. auto=..` | 读取到一段听读任务节点 |
 | `SEG advance ... current=.. target=.. after=..` | 本地时长已只补到下一段阈值 |
@@ -126,7 +134,7 @@
 
 如果完全没有 `HgAssist` 日志：先确认模块已启用、作用域包含 `com.kylin.read`，再强行停止红果重新打开。
 
-可选配置 `/sdcard/Download/DSH-Go/hgassist.conf`（不存在则用默认值）：
+可选配置 `/sdcard/Download/HgAssist/hgassist.conf`（不存在则用默认值）：
 
 ```ini
 ad_skip=safe                # safe/auto=完成后关闭，force=提前强关，off=不自动关
@@ -147,15 +155,26 @@ read_segment_max_ms=0       # 0=按任务列表，不额外限制总时长
 
 read_boost=1                # 仅 read_segment_claim=0 时使用
 read_boost_target_ms=3600000
+
+log_public=0                # 1=额外写公共日志 /sdcard/Download/HgAssist/hgassist.log
+log_verbose=0               # 1=输出原始响应/请求体并启用诊断 hook（需重启红果）
 ```
 
 ## 构建
 
+需要 JDK 17+、Android build-tools（`aapt`、`zipalign`、`apksigner`）、`python3`，以及：
+
 ```sh
-cd /root/workspace/hgassist
+export ANDROID_SDK_ROOT=/path/to/android-sdk   # 默认使用 platforms/android-35/android.jar
+export LIBXPOSED_JAR=/path/to/libxposed-api-classes.jar
+export D8=/path/to/r8-9.6.3.jar
+# 可选：export ANDROID_JAR=... AAPT_JAR=...
 sh build.sh hongguo-assist-v1.0.11
 # 产物: build/hongguo-assist-v1.0.11.apk
 ```
+
+默认会生成本地调试用 keystore（口令 `android`），仅用于自己测试。
+正式发布请自备签名：设置 `KEYSTORE`、`KEY_ALIAS`、`KEYSTORE_PASS`、`KEY_PASS`。
 
 源码入口：`src/com/hg/assist/HgModule.java`。
 

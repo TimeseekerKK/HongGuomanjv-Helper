@@ -7,7 +7,7 @@ import java.util.Map;
 
 /** Optional on-device overrides; the module works with built-in defaults when absent. */
 final class Config {
-    private static final String PATH = "/sdcard/Download/DSH-Go/hgassist.conf";
+    private static final String PATH = "/sdcard/Download/HgAssist/hgassist.conf";
     private static final Map<String, String> VALUES = new HashMap<>();
     private static final long RELOAD_MS = 5_000L;
     private static volatile long lastLoad;

@@ -5,7 +5,6 @@ final class T {
     static final String PKG = "com.kylin.read";
     static final String TAG = "HgAssist";
 
-    static final String REWARD_CALLBACK = "com.dragon.read.polaris.model.IRewardAdCallback";
     static final String AD_BRIDGE = "qQ96QG.QGqQq";
     static final String PIGGY_CALLBACK =
             "com.dragon.read.ug.kmp.goldcoinbox.viewmodel.GoldCoinBoxShortVideoTaskViewModel$handlePiggyBankTaskClick$1";
@@ -18,9 +17,6 @@ final class T {
     static final String LUCKY_ACTION_MANAGER =
             "com.bytedance.ug.sdk.luckydog.api.task.taskmanager.Q9G6";
     static final String SECOND_FLOOR_MGR = "com.dragon.read.polaris.secondfloor.gG";
-    static final String AD_MANAGER_CALLBACK = "g9Q6q6Q.QGQ6Q";
-    static final String AD_REWARD_CALLBACK = "g9Q6q6Q.gQ96GqQQ";
-    static final String AD_REWARD_GATEWAY = "ggggQ.Ggg9qG";
     static final String EXCITING_FRAGMENT = "com.ss.android.excitingvideo.sdk.ExcitingVideoFragment";
     static final String VIDEO_CONTROLLER = "com.ss.android.excitingvideo.video.VideoController";
     static final String REWARD_DISPLAY =
@@ -28,7 +24,6 @@ final class T {
     static final String GOLD_REPO = "GQGgG.QgQQq6";
     static final String GOLD_MODEL = "com.dragon.read.kmp.luckycat.rpc.model.QGg";
     static final String READING_MANAGER = "ggggQ.Ggg9qG";
-    static final String SINGLE_TASK = "com.dragon.read.polaris.model.SingleTaskModel";
 
     static final String MAIN_SERVICE = "com.dragon.read.kmp.luckycat.rpc.rpc.MainService";
     static final String TASK_DONE_REPO = "com.dragon.read.ug.kmp.common.repository.TaskDoneDataRepository";

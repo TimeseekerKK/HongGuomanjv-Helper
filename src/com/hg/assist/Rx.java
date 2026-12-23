@@ -64,11 +64,8 @@ final class Rx {
             Object errProxy = Proxy.newProxyInstance(cl, new Class<?>[]{consumer}, err);
             Class<?> observableType = Ref.cls(cl, "io.reactivex.Observable");
             Method subscribe = observableType.getMethod("subscribe", consumer, consumer);
-            Object result = subscribe.invoke(observable, nextProxy, errProxy);
+            subscribe.invoke(observable, nextProxy, errProxy);
             Log2.i("RX " + label + " subscribed");
-            if (result != null) {
-                // Keep the returned Disposable reachable only for diagnostics; the app owns the stream.
-            }
         } catch (Throwable t) {
             Log2.e("RX " + label + " subscribe failed", t);
             if (onError != null) {

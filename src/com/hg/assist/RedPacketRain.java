@@ -41,7 +41,6 @@ final class RedPacketRain {
     private static final String DO_ACTION_DESC =
             "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;"
                     + "Lorg/json/JSONObject;LQ6969gQ/Q9G6;)V";
-    private static final String TASK_MGR = "ggggQ.Ggg9qG";
 
     private static final AtomicBoolean HOOKS = new AtomicBoolean(false);
     private static final AtomicBoolean BUSY = new AtomicBoolean(false);
@@ -100,67 +99,71 @@ final class RedPacketRain {
         } catch (Throwable t) {
             Log2.e("RP hook lucky reward bridge", t);
         }
-        try {
-            mod.addHook(T.WELFARE_FLOOR_NOTIFY_BRIDGE, "Q9G6", XBRIDGE_DESC,
-                    chain -> {
-                        JSONObject map = mapToJson(cl, chain.getArg(0));
-                        if (map != null) {
-                            Log2.i("RP notify reward=" + map.optString("amount")
-                                    + " type=" + map.optString("amount_type")
-                                    + " autoSwipe=" + map.optInt("need_auto_swipe"));
-                        }
-                        return chain.proceed();
-                    });
-        } catch (Throwable t) {
-            Log2.e("RP hook second floor notify", t);
-        }
-        try {
-            mod.addHook(T.LUCKY_ACTION_MANAGER, "qq", DO_ACTION_DESC,
-                    chain -> {
-                        try {
-                            JSONObject params = chain.getArg(3) instanceof JSONObject
-                                    ? (JSONObject) chain.getArg(3) : null;
-                            Log2.i("RP do_action tokenLen="
-                                    + String.valueOf(chain.getArg(0)).length()
-                                    + " extra=" + shortText(chain.getArg(2), 300)
-                                    + " params=" + shortText(params, 600));
-                        } catch (Throwable t) {
-                            Log2.w("RP do_action log: " + t);
-                        }
-                        return chain.proceed();
-                    });
-        } catch (Throwable t) {
-            Log2.e("RP hook do_action", t);
-        }
-        try {
-            mod.addHook(T.SECOND_FLOOR_MGR + "$g6Gg9GQ9", "onSuccess",
-                    "(Lorg/json/JSONObject;)V",
-                    chain -> {
-                        Object result = chain.proceed();
-                        try {
-                            String json = String.valueOf(chain.getArg(0));
-                            if (json.contains("redpacket") || json.contains("red_packet")
-                                    || json.contains("rain")) {
-                                Log2.i("RP secondfloor=" + shortText(json, 8000));
+        // Diagnostic-only hooks: installed only when log_verbose=1.
+        if (Config.bool("log_verbose", false)) {
+            try {
+                mod.addHook(T.WELFARE_FLOOR_NOTIFY_BRIDGE, "Q9G6", XBRIDGE_DESC,
+                        chain -> {
+                            JSONObject map = mapToJson(cl, chain.getArg(0));
+                            if (map != null) {
+                                Log2.i("RP notify reward=" + map.optString("amount")
+                                        + " type=" + map.optString("amount_type")
+                                        + " autoSwipe=" + map.optInt("need_auto_swipe"));
                             }
-                        } catch (Throwable t) {
-                            Log2.w("RP secondfloor log: " + t);
-                        }
-                        return result;
-                    });
-        } catch (Throwable t) {
-            Log2.e("RP hook second floor data", t);
+                            return chain.proceed();
+                        });
+            } catch (Throwable t) {
+                Log2.e("RP hook second floor notify", t);
+            }
+            try {
+                mod.addHook(T.LUCKY_ACTION_MANAGER, "qq", DO_ACTION_DESC,
+                        chain -> {
+                            try {
+                                JSONObject params = chain.getArg(3) instanceof JSONObject
+                                        ? (JSONObject) chain.getArg(3) : null;
+                                Log2.i("RP do_action tokenLen="
+                                        + String.valueOf(chain.getArg(0)).length()
+                                        + " extra=" + shortText(chain.getArg(2), 300)
+                                        + " params=" + shortText(params, 600));
+                            } catch (Throwable t) {
+                                Log2.w("RP do_action log: " + t);
+                            }
+                            return chain.proceed();
+                        });
+            } catch (Throwable t) {
+                Log2.e("RP hook do_action", t);
+            }
+            try {
+                mod.addHook(T.SECOND_FLOOR_MGR + "$g6Gg9GQ9", "onSuccess",
+                        "(Lorg/json/JSONObject;)V",
+                        chain -> {
+                            Object result = chain.proceed();
+                            try {
+                                String json = String.valueOf(chain.getArg(0));
+                                if (json.contains("redpacket") || json.contains("red_packet")
+                                        || json.contains("rain")) {
+                                    Log2.i("RP secondfloor=" + shortText(json, 8000));
+                                }
+                            } catch (Throwable t) {
+                                Log2.w("RP secondfloor log: " + t);
+                            }
+                            return result;
+                        });
+            } catch (Throwable t) {
+                Log2.e("RP hook second floor data", t);
+            }
         }
         Log2.i("RP hooks installed");
     }
 
     /** Called from the normal page scan. Reads state only; never clicks or navigates. */
     static void scan(ClassLoader cl) {
+        if (!Config.bool("log_verbose", false)) return;
         long now = System.currentTimeMillis();
         if (now - LAST_SCAN.get() < 60_000L) return;
         LAST_SCAN.set(now);
         try {
-            Object mgr = Ref.callStatic(Ref.cls(cl, TASK_MGR),
+            Object mgr = Ref.callStatic(Ref.cls(cl, T.READING_MANAGER),
                     "GGQQGQGG", new Class<?>[0]);
             if (mgr == null) return;
 
@@ -273,10 +276,10 @@ final class RedPacketRain {
             }
             Log2.i("RP silent " + (outcome.ok ? "ok" : "failed")
                     + " code=" + outcome.code + " msg=" + outcome.msg
-                    + " data=" + shortText(outcome.data, 900));
+                    + (Config.bool("log_verbose", false) ? " data=" + shortText(outcome.data, 900) : ""));
             reply(callback, outcome.ok, outcome.data, activityBridge);
             BUSY.set(false);
-        }, "HgAssist-Reddit");
+        }, "HgAssist-RedPacket");
         worker.setDaemon(true);
         worker.start();
         return true;

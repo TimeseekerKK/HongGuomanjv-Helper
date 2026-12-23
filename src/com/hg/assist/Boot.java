@@ -58,7 +58,7 @@ final class Boot {
                 Log2.setContext(app);
                 registerLifecycle(app);
                 Log2.i("BOOT app=" + app.getPackageName() + " cl=" + cl
-                        + " log=" + Log2.sharedPath());
+                        + " log=" + (Log2.publicLogEnabled() ? Log2.sharedPath() : "private-only"));
             } else {
                 Log2.w("BOOT application context unavailable");
             }

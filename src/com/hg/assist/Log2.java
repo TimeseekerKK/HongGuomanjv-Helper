@@ -22,14 +22,15 @@ import io.github.libxposed.api.XposedInterface;
 
 /**
  * Logcat + Xposed module log + three files:
- * private files dir, app external files dir, and a user-visible copy in Downloads/DSH-Go.
+ * private files dir, app external files dir, and (opt-in via log_public=1) a user-visible
+ * copy in Downloads/HgAssist.
  */
 final class Log2 {
     private static final Object LOCK = new Object();
     private static final long MAX_BYTES = 512L * 1024L;
     private static final int MAX_MEMORY = 128 * 1024;
     private static final String SHARED_NAME = "hgassist.log";
-    private static final String SHARED_DIR = "DSH-Go";
+    private static final String SHARED_DIR = "HgAssist";
     private static volatile File privateFile;
     private static volatile File externalFile;
     private static volatile File directSharedFile = sharedFileCandidate();
@@ -72,6 +73,11 @@ final class Log2 {
             directSharedFile = new File(pub, SHARED_NAME);
         } catch (Throwable ignored) {
         }
+    }
+
+    /** Public (shared storage) logging is off unless log_public=1 is configured. */
+    static boolean publicLogEnabled() {
+        return Config.bool("log_public", false);
     }
 
     static String sharedPath() {
@@ -135,6 +141,7 @@ final class Log2 {
     }
 
     private static void appendShared(String line) {
+        if (!publicLogEnabled()) return;
         if (!directSharedOk) {
             appendViaMediaStore(line);
             return;

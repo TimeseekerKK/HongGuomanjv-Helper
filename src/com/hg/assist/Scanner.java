@@ -17,8 +17,6 @@ final class Scanner {
     private static final AtomicBoolean PAGE_BUSY = new AtomicBoolean(false);
     private static final AtomicBoolean REFRESH_QUEUED = new AtomicBoolean(false);
     private static final AtomicInteger SLOT = new AtomicInteger();
-    private static final AtomicLong LAST_SIGNIN = new AtomicLong(0L);
-    private static final AtomicLong LAST_TREASURE = new AtomicLong(0L);
     private static final ConcurrentHashMap<String, Long> ATTEMPTS = new ConcurrentHashMap<>();
     private static volatile String position = "video";
     private static volatile String subPosition = "";
@@ -27,8 +25,6 @@ final class Scanner {
     private static final AtomicInteger POSITION_INDEX = new AtomicInteger();
     private static final AtomicBoolean TREASURE_BUSY = new AtomicBoolean(false);
     private static final AtomicLong TREASURE_NEXT_AT = new AtomicLong(0L);
-    private static final long TREASURE_FALLBACK_MS = 180_000L;
-    private static volatile int lastBalance = -1;
     private static volatile WeakReference<Object> GOLD_VM = new WeakReference<>(null);
 
     private static final long CLAIM_COOLDOWN_MS = 8L * 60L * 1000L;
@@ -125,7 +121,6 @@ final class Scanner {
         }
         Object profit = Ref.get(model, "g6Gg9GQ9");
         int balance = profit == null ? -1 : Ref.integer(profit, "g6Gg9GQ9");
-        if (balance >= 0) lastBalance = balance;
         Log2.i("PAGE loaded modules=" + String.valueOf(Ref.get(model, "QGqQq"))
                 + " balance=" + balance);
         try {
@@ -457,10 +452,6 @@ final class Scanner {
         long next = Ref.lng(extra, "Gq9Gg6Qg");
         if (next <= current) return 0L;
         return Math.max(60_000L, (next - current) * 1000L + 1_500L);
-    }
-
-    static int lastBalance() {
-        return lastBalance;
     }
 
     /** Ask the live gold-coin page to reload its state without opening any window. */

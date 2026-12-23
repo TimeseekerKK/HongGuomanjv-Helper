@@ -94,7 +94,9 @@ final class AdBypass {
         mod.addHook(T.AD_BRIDGE + "$g6Gg9GQ9$Q9G6", "onSuccess",
                 "(Lorg/json/JSONObject;)V",
                 chain -> {
-                    Log2.i("AD reward success data=" + shortText(chain.getArg(0), 1500));
+                    Log2.i("AD reward success"
+                            + (Config.bool("log_verbose", false)
+                            ? " data=" + shortText(chain.getArg(0), 1500) : ""));
                     return chain.proceed();
                 });
         mod.addHook(T.AD_BRIDGE + "$g6Gg9GQ9$Q9G6", "onFailed",
@@ -146,13 +148,16 @@ final class AdBypass {
                     if (taskDone) {
                         waitForRewardSettle("lucky", url);
                         Log2.i("AD award request url=" + withoutQuery(url)
-                                + " body=" + shortText(chain.getArg(2), 800));
+                                + (Config.bool("log_verbose", false)
+                                ? " body=" + shortText(chain.getArg(2), 800) : ""));
                     }
                     Object result = chain.proceed();
                     if (taskDone) {
                         result = retryBusyAdAward(chain.getThisObject(), url,
                                 chain.getArg(2), chain.getArg(0), result);
-                        Log2.i("AD award response=" + shortText(result, 1600));
+                        if (Config.bool("log_verbose", false)) {
+                            Log2.i("AD award response=" + shortText(result, 1600));
+                        }
                         try {
                             JSONObject obj = new JSONObject(String.valueOf(result));
                             int errNo = obj.optInt("err_no", -1);
@@ -189,7 +194,8 @@ final class AdBypass {
                     String msg = Ref.str(result, "g6Gg9GQ9");
                     Object data = Ref.get(result, "Gq9Gg6Qg");
                     Log2.i("TASK raw url=" + withoutQuery(url) + " code=" + code
-                            + " msg=" + msg + " data=" + shortText(data, 800));
+                            + " msg=" + msg
+                            + (Config.bool("log_verbose", false) ? " data=" + shortText(data, 800) : ""));
                     if (!lastSkippedNeedReward && recentSkip()) {
                         boolean ok = code instanceof Number && ((Number) code).intValue() == 0
                                 && data != null;
@@ -225,18 +231,20 @@ final class AdBypass {
                     int code = Ref.integer(result, "Q9G6");
                     String msg = Ref.str(result, "g6Gg9GQ9");
                     Log2.i("TREASURE raw response code=" + code + " msg=" + msg
-                            + " data=" + shortText(Ref.get(result, "Gq9Gg6Qg"), 400));
+                            + (Config.bool("log_verbose", false) ? " data=" + shortText(Ref.get(result, "Gq9Gg6Qg"), 400) : ""));
                 });
 
-        // Human-readable per-task summary used by the existing piggy-bank path.
-        mod.addAfterHook(T.TASK_DONE_DATA_LAMBDA, "invokeSuspend",
-                "(Ljava/lang/Object;)Ljava/lang/Object;",
-                (chain, result) -> {
-                    if (result != null
-                            && result.getClass().getName().contains("CoroutineSingletons")) return;
-                    String key = Ref.str(chain.getThisObject(), "$taskKey");
-                    Log2.i("TASK data key=" + key + " => " + shortText(result, 1600));
-                });
+        if (Config.bool("log_verbose", false)) {
+            // Human-readable per-task summary used by the existing piggy-bank path.
+            mod.addAfterHook(T.TASK_DONE_DATA_LAMBDA, "invokeSuspend",
+                    "(Ljava/lang/Object;)Ljava/lang/Object;",
+                    (chain, result) -> {
+                        if (result != null
+                                && result.getClass().getName().contains("CoroutineSingletons")) return;
+                        String key = Ref.str(chain.getThisObject(), "$taskKey");
+                        Log2.i("TASK data key=" + key + " => " + shortText(result, 1600));
+                    });
+        }
 
         // Piggy-bank callback itself.
         mod.addAfterHook(T.PIGGY_CALLBACK, "onSuccess", "()V",
@@ -674,7 +682,7 @@ final class AdBypass {
                             new Class<?>[]{int.class, String.class, JSONObject.class});
                     Object retry = Ref.call(manager, m, code, url, body);
                     Log2.i("AD task retry response n=" + n + " "
-                            + shortText(retry, 1200));
+                            + (Config.bool("log_verbose", false) ? shortText(retry, 1200) : "err_no=" + parseErrNo(retry)));
                     current = retry;
                 } catch (Throwable t) {
                     Log2.w("AD task retry failed: " + t);

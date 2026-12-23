@@ -1,5 +1,14 @@
 # 变更记录
 
+## 未发布
+
+- 公共日志 `/sdcard/Download/HgAssist/hgassist.log` 改为默认关闭，需配置 `log_public=1` 开启；
+  配置与日志目录改名为 `HgAssist`（旧目录下的 `hgassist.conf` 需要手动移动）。
+- 新增 `log_verbose`（默认 0）：原始响应/请求体日志和红包雨、任务数据等诊断 hook 只在开启后输出。
+- `build.sh` 不再写死本机路径，改用 `ANDROID_JAR`、`LIBXPOSED_JAR`、`D8` 等环境变量，
+  签名参数可通过 `KEYSTORE`、`KEY_ALIAS`、`KEYSTORE_PASS`、`KEY_PASS` 覆盖。
+- 清理未使用的常量、字段和导入，修正红包雨线程名。
+
 ## v1.0.11
 
 - 新增「金币红包雨」活动支持：监听 `luckydogShowActivityRewardVideoAd`、
@@ -77,7 +86,7 @@
   领取后通过 `refreshBoxView("time_change")` 刷新界面，并记录金币余额变化。
 - 广告：自动关闭前增加 `RewardDisplayImpl.onAdShow` 等事件日志；只有服务端领奖成功才把该
   广告任务保留为可跳过，失败则标记 `skip-safe=false`，后续同任务恢复正常播放，避免跳过丢奖。
-- 新增 `/sdcard/Download/DSH-Go/hgassist.conf` 可选配置：`ad_skip=auto|force|off` 等。
+- 新增 `/sdcard/Download/HgAssist/hgassist.conf` 可选配置：`ad_skip=auto|force|off` 等。
 - 新增听读与领奖后的金币余额日志，便于核对是否实际到账。
 
 ## v1.0.5
@@ -114,15 +123,14 @@
 
 ## v1.0.1
 
-- 日志新增公开输出：`/sdcard/Download/DSH-Go/hgassist.log`（直写失败时走 MediaStore）。
+- 日志新增公开输出：`/sdcard/Download/HgAssist/hgassist.log`（直写失败时走 MediaStore）。
 - 同时写应用外置目录与私有目录，并通过 libxposed `log()` 上报，LSPosed 模块日志可见。
 - 新增 `onPackageLoaded` 注入日志，便于判断模块是否进入进程。
 - 新增混合任务（mix task）待领取节点自动调用 `mix_task_collect`。
 
-## v1.0.0（全部新代码，非旧模块迭代）
+## v1.0.0
 
 - 新建 `com.hg.assist` 工程与签名。
 - 新写 API 102 入口、前台跟踪、金币页扫描器、领奖调用和广告快速完成逻辑。
 - 支持：手动广告秒完成、金币页待领取节点自动领取、阅读/听书/短视频节点、
   每日阅读挑战、每日签到、宝箱。
-- 不含旧模块的包名、源码、探针逻辑或产物。
